@@ -44,28 +44,47 @@ pip install -e .
 
 ## Usage
 
+It's **interactive** — just run it and answer the prompts:
+
 ```bash
-honeyhawk                      # decoys on localhost: http=8080, telnet=2323, tcp=9000
-                               # dashboard at http://127.0.0.1:8088
+honeyhawk
 ```
 
-Open the dashboard, then generate some traffic to see it light up:
+```
+Bind interface 127.0.0.1 (127.0.0.1 = local only, 0.0.0.0 = exposed):
+Services to run http=8080,telnet=2323,tcp=9000 (comma list of name=port):
+Dashboard port 8088:
+Press Enter to open the live monitor (q to quit it)...
+```
+
+Press Enter to accept a default. Choosing `0.0.0.0` asks for an extra
+confirmation (it exposes the decoys to the network).
+
+You then get **two live views**:
+- a full-screen **terminal monitor** (stats, attacks by type, top IPs, recent
+  events), with `q` to quit, `p` to pause, `c` to redraw;
+- the **web dashboard** at the URL shown (auto-refreshing).
+
+Generate some traffic to see them light up:
 
 ```bash
 curl "http://127.0.0.1:8080/?q=1' OR '1'='1" -A "sqlmap/1.7"
 printf 'root\nadmin123\n' | nc 127.0.0.1 2323
 ```
 
-### Options
+### Skipping the prompts (automation)
 
-| Flag | Default | Purpose |
-|------|---------|---------|
-| `--bind HOST` | `127.0.0.1` | Interface for decoys (`0.0.0.0` to expose on a honeypot host) |
-| `--service NAME=PORT` | — | Run only these services, repeatable (e.g. `--service http=80`) |
-| `--dashboard-port N` | `8088` | Dashboard port |
-| `--db PATH` | `honeyhawk.db` | SQLite database path |
+Any flag pre-answers its prompt; `--yes` accepts all defaults:
 
-Defaults also live in `honeyhawk/config.py`.
+| Flag | Purpose |
+|------|---------|
+| `--bind HOST` | Interface for decoys (`0.0.0.0` to expose on a honeypot host) |
+| `--service NAME=PORT` | Run only these services, repeatable (e.g. `--service http=80`) |
+| `--dashboard-port N` | Dashboard port |
+| `--db PATH` | SQLite database path |
+| `--yes` | Accept all defaults, no prompts, no monitor pause |
+
+Default ports and host live in `honeyhawk/config.py`.
 
 ### Catching real traffic
 

@@ -15,6 +15,8 @@ from honeyhawk.services.http_pot import HttpHoneypot
 from honeyhawk.services.telnet_pot import TelnetHoneypot
 from honeyhawk.services.tcp_pot import TcpHoneypot
 from honeyhawk.dashboard import Dashboard
+from honeyhawk.cli import parse_service_spec
+from honeyhawk.monitor import LiveMonitor
 
 
 @pytest.fixture
@@ -134,6 +136,30 @@ def test_stats_aggregates(store):
     assert st["by_service"]["http"] == 2
     assert st["by_tag"]["sql-injection"] == 1
     assert st["top_ips"][0]["src_ip"] == "1.2.3.4"
+
+
+# --- interactive config parsing ---------------------------------------
+def test_parse_service_spec_ok():
+    assert parse_service_spec(["http=80", "tcp=9000"]) == {"http": 80, "tcp": 9000}
+
+
+def test_parse_service_spec_rejects_unknown():
+    with pytest.raises(ValueError):
+        parse_service_spec(["ftp=21"])
+
+
+def test_parse_service_spec_requires_port():
+    with pytest.raises(ValueError):
+        parse_service_spec(["http"])
+
+
+# --- live monitor render ----------------------------------------------
+def test_monitor_renders(store):
+    store.record(Event("http", "1.2.3.4", 5, 80, "login",
+                        username="admin", password="x", tags=["sql-injection"]))
+    mon = LiveMonitor(store, "http://127.0.0.1:8088", ["http:8080"])
+    group = mon._render()           # should build without error
+    assert group is not None
 
 
 # --- dashboard API ----------------------------------------------------
