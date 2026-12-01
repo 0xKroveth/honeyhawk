@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honeyhawk"
+version = "0.1.0"
+description = "Defensive honeypot with a live web dashboard, for authorized use."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "0xKroveth" }]
+keywords = ["security", "honeypot", "blue-team", "threat-intel", "dashboard"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+dependencies = ["rich>=12.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+honeyhawk = "honeyhawk.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["honeyhawk*"]
